@@ -1,0 +1,38 @@
+{
+  "name": "eugene-erg/regular-expression-phpunit",
+  "description": "PHPUnit assertions for regular expressions: two patterns match the same, a validator accepts what a pattern does, a pattern is safe from ReDoS - on strings generated from the pattern, with the shortest counterexample",
+  "type": "library",
+  "license": "MIT",
+  "keywords": ["regex", "regular-expression", "pcre", "preg", "phpunit", "testing", "property-based-testing", "redos"],
+  "require": {
+    "php": "^8.3",
+    "ext-mbstring": "*",
+    "eugene-erg/regular-expression": "^3.3",
+    "phpunit/phpunit": "^11.5 || ^12.0"
+  },
+  "require-dev": {
+    "laravel/pint": "^1.32",
+    "phpstan/extension-installer": "^1.4",
+    "phpstan/phpstan": "^2.2",
+    "phpstan/phpstan-deprecation-rules": "^2.0",
+    "phpstan/phpstan-phpunit": "^2.1",
+    "phpstan/phpstan-strict-rules": "^2.1"
+  },
+  "autoload": {
+    "psr-4": { "EugeneErg\\RegularExpressionPhpUnit\\": "src/" }
+  },
+  "autoload-dev": {
+    "psr-4": { "EugeneErg\\RegularExpressionPhpUnit\\Tests\\": "tests/" }
+  },
+  "config": {
+    "allow-plugins": { "phpstan/extension-installer": true },
+    "sort-packages": true
+  },
+  "scripts": {
+    "lint": "pint --test",
+    "fix": "pint",
+    "analyse": "phpstan analyse --memory-limit=1G",
+    "test": "phpunit",
+    "check": ["@lint", "@analyse", "@test"]
+  }
+}
