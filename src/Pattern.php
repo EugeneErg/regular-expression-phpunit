@@ -12,6 +12,7 @@ use function array_slice;
 use function is_string;
 
 use const PREG_OFFSET_CAPTURE;
+use const PREG_SET_ORDER;
 use const PREG_UNMATCHED_AS_NULL;
 
 /**
@@ -37,9 +38,9 @@ final class Pattern
      *
      * @return array<int|string, array{string|null, int}>|null
      */
-    public static function match(RegularExpression $pattern, string $subject, bool $groups): array|null
+    public static function match(RegularExpression $pattern, string $subject, bool $groups, int $offset = 0): array|null
     {
-        $result = @preg_match((string) $pattern, $subject, $match, PREG_OFFSET_CAPTURE|PREG_UNMATCHED_AS_NULL);
+        $result = @preg_match((string) $pattern, $subject, $match, PREG_OFFSET_CAPTURE|PREG_UNMATCHED_AS_NULL, $offset);
 
         if ($result === false) {
             return null;
@@ -48,9 +49,12 @@ final class Pattern
         return $groups ? $match : array_slice($match, 0, 1);
     }
 
-    public static function describe(RegularExpression $pattern, string $subject, bool $groups): string
+    /**
+     * @param bool $all every match, as preg_match_all() finds them
+     */
+    public static function describe(RegularExpression $pattern, string $subject, bool $groups, int $offset = 0, bool $all = false): string
     {
-        $match = self::match($pattern, $subject, $groups);
+        $match = self::match($pattern, $subject, $groups, $offset);
 
         if ($match === null) {
             return 'PCRE gave up: ' . preg_last_error_msg();
@@ -60,11 +64,25 @@ final class Pattern
             return 'does not match';
         }
 
+        if (!$all) {
+            return 'matches ' . self::show($match);
+        }
+
+        preg_match_all((string) $pattern, $subject, $matches, PREG_SET_ORDER|PREG_OFFSET_CAPTURE|PREG_UNMATCHED_AS_NULL, $offset);
+
+        return 'matches ' . implode('; ', array_map(static fn (array $found): string => self::show($groups ? $found : array_slice($found, 0, 1)), $matches));
+    }
+
+    /**
+     * @param array<int|string, array{string|null, int}> $match
+     */
+    private static function show(array $match): string
+    {
         $shown = [];
 
         foreach ($match as $group => [$text, $offset]) {
             $value = $text === null ? 'not set' : Subjects::show($text) . ' at ' . $offset;
-            $shown[] = $group === 0 ? 'matches ' . $value : $group . ': ' . $value;
+            $shown[] = $group === 0 ? $value : $group . ': ' . $value;
         }
 
         return implode(', ', $shown);

@@ -2,13 +2,13 @@
 
 PHPUnit assertions for regular expressions, on top of
 [eugene-erg/regular-expression](https://github.com/EugeneErg/RegularExpression). You do not have to think up the
-strings: they are generated from the pattern — matching, almost matching, with look-alike characters — and a
-failure shows a short one:
+strings: two patterns are proven the same, or tried on strings generated from them — matching, almost matching, with
+look-alike characters — and a failure shows a short one:
 
 ```
 Failed asserting that /^[0-9]+$/u agrees with /^\d+$/u.
-"٣"
-  /^\d+$/u: matches "٣" at 0
+"٠"
+  /^\d+$/u: matches "٠" at 0
   /^[0-9]+$/u: does not match
 ```
 
@@ -59,9 +59,14 @@ delimiters or a `RegularExpression`.
 
 ## What a pass means
 
-A failure is a fact: PCRE itself ran on the string shown. A pass is not a proof, only that no difference was
-found on the strings tried. `strings: 1000` tries more (100 of each kind from each pattern by default). The same
-`seed` gives the same strings, so a test does not pass today and fail tomorrow; change it to try others.
+A failure is a fact: PCRE itself ran on the string shown.
+
+`assertPatternsAgree()` is a proof for most patterns: both are followed over every string there is, groups, lookarounds
+and order of branches included. Backreferences, recursion and
+[a few more](https://github.com/EugeneErg/RegularExpression#comparing-patterns) are beyond it; those patterns, and the
+other assertions, are tried on generated strings, and a pass says only that no difference was found on them.
+`strings: 1000` tries more (100 of each kind from each pattern by default). The same `seed` gives the same strings, so a
+test does not pass today and fail tomorrow; change it to try others.
 
 Strings on which PCRE gives up, or that are not UTF-8 for a pattern with `u`, are left out of the comparison.
 

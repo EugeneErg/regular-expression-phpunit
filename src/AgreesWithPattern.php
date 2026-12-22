@@ -4,20 +4,23 @@ declare(strict_types=1);
 
 namespace EugeneErg\RegularExpressionPhpUnit;
 
+use EugeneErg\RegularExpression\Automata\Comparer;
 use EugeneErg\RegularExpression\RegularExpression;
 use EugeneErg\RegularExpression\RegularExpressionException;
 use Override;
 use PHPUnit\Framework\Constraint\Constraint;
 
 /**
- * The pattern matches what another does, on strings made from both:
+ * The pattern matches what another does. Proven for every string where that can be done, tried on strings
+ * made from both patterns where it cannot:
  *
  *     Failed asserting that /^\d+$/D agrees with /^\d+$/.
  *     "0\n"
  *       /^\d+$/: matches "0" at 0
  *       /^\d+$/D: does not match
  *
- * Not a proof: patterns that differ on no string tried pass.
+ * Beyond proof are backreferences, recursion and a few more: such patterns pass when they differ on no
+ * string tried.
  */
 final class AgreesWithPattern extends Constraint
 {
@@ -27,7 +30,7 @@ final class AgreesWithPattern extends Constraint
 
     /**
      * @param bool $groups compare the groups too, by number and name; false: only the match itself
-     * @param int $strings made of each kind (matching, almost, with a match inside) from each pattern
+     * @param int $strings to try where there is no proof: made of each kind (matching, almost, with a match inside) from each pattern
      *
      * @throws RegularExpressionException the pattern does not compile
      */
@@ -50,6 +53,20 @@ final class AgreesWithPattern extends Constraint
     protected function matches(mixed $other): bool
     {
         $actual = Pattern::of($other);
+        $answer = (new Comparer())->same($this->expected, $actual, $this->groups);
+
+        if ($answer->holds !== null) {
+            $subject = (string) $answer->subject;
+            // the first match may be the same, and what preg_match_all() finds after it not
+            $all = Pattern::match($this->expected, $subject, $this->groups, $answer->offset) === Pattern::match($actual, $subject, $this->groups, $answer->offset);
+            $this->counterexample = $answer->holds ? '' : Subjects::show($subject)
+                . ($answer->offset === 0 ? '' : ' from offset ' . $answer->offset)
+                . "\n  " . $this->expected . ': ' . Pattern::describe($this->expected, $subject, $this->groups, $answer->offset, $all)
+                . "\n  " . $actual . ': ' . Pattern::describe($actual, $subject, $this->groups, $answer->offset, $all);
+
+            return $answer->holds;
+        }
+
         $differ = function (string $subject) use ($actual): bool {
             $first = Pattern::match($this->expected, $subject, $this->groups);
             $second = Pattern::match($actual, $subject, $this->groups);
