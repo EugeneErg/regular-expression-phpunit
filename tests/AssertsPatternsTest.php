@@ -60,6 +60,8 @@ final class AssertsPatternsTest extends TestCase
 
         yield 'nothing is matched' => ['/a(?!a)a/', '/(*FAIL)/'];
 
+        yield 'beyond proof' => ['/(a)\\1/', '/(a)(?:\\1)/'];
+
         yield 'one of them reads only UTF-8' => ['/^a+$/', '/^a+$/u'];
     }
 
@@ -78,15 +80,46 @@ final class AssertsPatternsTest extends TestCase
      */
     public static function providePatternsThatDifferCases(): iterable
     {
-        yield 'digits of Unicode' => ['/^\\d$/u', '/^[0-9]$/u', "\"\u{663}\""];
+        yield 'digits of Unicode' => ['/^\\d$/u', '/^[0-9]$/u', "\"\u{660}\""];
 
         yield 'an underscore' => ['/^\\w$/D', '/^[a-zA-Z0-9]$/D', '"_"'];
 
         yield 'the Kelvin sign' => ['/^k$/iu', '/^[kK]$/u', '"\\u{212A}"'];
 
-        yield 'white space' => ['/^a\\sb$/', '/^a b$/', '"a\\nb"'];
+        yield 'white space' => ['/^a\\sb$/', '/^a b$/', '"a\\tb"'];
 
         yield 'a dot and a newline' => ['/^.$/D', '/^.$/Ds', '"\\n"'];
+    }
+
+    #[Test]
+    public function aDifferenceNoStringOfTheSampleShows(): void
+    {
+        $this->assertStringContainsString(
+            '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
+            self::failure(static fn () => self::assertPatternsAgree('/^a{0,40}$/D', '/^a{0,39}$/D')),
+        );
+    }
+
+    #[Test]
+    public function aDifferenceFromAnOffsetOrAfterTheFirstMatch(): void
+    {
+        $this->assertStringContainsString(
+            "\"ba\" from offset 1\n  /^a/: does not match\n  /\\Ga/: matches \"a\" at 1",
+            self::failure(static fn () => self::assertPatternsAgree('/^a/', '/\\Ga/')),
+        );
+        $this->assertStringContainsString(
+            "\"a\"\n  /a*?/: matches \"\" at 0; \"a\" at 0; \"\" at 1\n  //: matches \"\" at 0; \"\" at 1",
+            self::failure(static fn () => self::assertPatternsAgree('/a*?/', '//')),
+        );
+    }
+
+    #[Test]
+    public function beyondProofStringsAreTried(): void
+    {
+        $this->assertStringContainsString(
+            'does not match',
+            self::failure(static fn () => self::assertPatternsAgree('/^([a-z])\\1$/D', '/^([a-y])\\1$/D')),
+        );
     }
 
     #[Test]

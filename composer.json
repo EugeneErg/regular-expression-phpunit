@@ -1,13 +1,13 @@
 {
   "name": "eugene-erg/regular-expression-phpunit",
-  "description": "PHPUnit assertions for regular expressions: two patterns match the same, a validator accepts what a pattern does, a pattern is safe from ReDoS - on strings generated from the pattern, with the shortest counterexample",
+  "description": "PHPUnit assertions for regular expressions: two patterns match the same, proven, a validator accepts what a pattern does, a pattern is safe from ReDoS - on strings generated from the pattern, with the shortest counterexample",
   "type": "library",
   "license": "MIT",
   "keywords": ["regex", "regular-expression", "pcre", "preg", "phpunit", "testing", "property-based-testing", "redos"],
   "require": {
     "php": "^8.3",
     "ext-mbstring": "*",
-    "eugene-erg/regular-expression": "^3.3",
+    "eugene-erg/regular-expression": "^3.4",
     "phpunit/phpunit": "^11.5 || ^12.0"
   },
   "require-dev": {

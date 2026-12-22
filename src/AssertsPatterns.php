@@ -15,11 +15,12 @@ use PHPUnit\Framework\ExpectationFailedException;
 trait AssertsPatterns
 {
     /**
-     * A rewritten pattern still matches what the old one did, groups included. Tried on strings made
-     * from both; a failure shows the shortest string found that tells them apart.
+     * A rewritten pattern still matches what the old one did, groups included: proven for every
+     * string, or, for backreferences, recursion and what else is beyond proof, tried on strings made from
+     * both. A failure shows a short string that tells them apart.
      *
      * @param bool $groups false: only the match itself must be the same
-     * @param int $strings made of each kind (matching, almost, with a match inside) from each pattern
+     * @param int $strings to try where there is no proof: made of each kind (matching, almost, with a match inside) from each pattern
      *
      * @throws ExpectationFailedException
      * @throws RegularExpressionException a pattern does not compile
